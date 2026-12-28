@@ -105,9 +105,11 @@ def problem(sent):
     return ""
 
 
-def contact(form):
+def contact(form, cut_off):
     """Save one message from the contact form."""
-    if len(form) > BIGGEST_FORM:
+    if cut_off:
+        wrong = "Only part of it arrived. Please send it again."
+    elif len(form) > BIGGEST_FORM:
         wrong = "The form is too big."
     else:
         sent = read_form(form)
@@ -142,14 +144,14 @@ def unlocked(login):
     return password != "" and kind.lower() == "basic" and hmac.compare_digest(typed, password.encode("utf-8"))
 
 
-def handle(method, address, form=b"", login=""):
+def handle(method, address, form=b"", login="", cut_off=False):
     """Answer one request. Returns (status, content type, body). For a 303 the body is the address to go to."""
     path = urlsplit(address).path
     if method == "GET" and path == "/":
         return 200, HTML, home()
 
     if method == "POST" and path == "/contact":
-        return contact(form)
+        return contact(form, cut_off)
 
     if method == "GET" and path == "/thank-you":
         return 200, HTML, notice("Thank you!", "Your message has been sent.")
@@ -172,11 +174,12 @@ class Handler(BaseHTTPRequestHandler):
         self.answer("GET")
 
     def do_POST(self):
-        size = int(self.headers.get("Content-Length", 0))
-        self.answer("POST", self.rfile.read(max(0, min(size, BIGGEST_FORM + 1))))
+        size = max(0, min(int(self.headers.get("Content-Length", 0)), BIGGEST_FORM + 1))
+        form = self.rfile.read(size)
+        self.answer("POST", form, cut_off=len(form) < size)
 
-    def answer(self, method, form=b""):
-        status, content_type, body = handle(method, self.path, form, self.headers.get("Authorization", ""))
+    def answer(self, method, form=b"", cut_off=False):
+        status, content_type, body = handle(method, self.path, form, self.headers.get("Authorization", ""), cut_off)
         self.send_response(status)
         if status == 303:
             self.send_header("Location", body)

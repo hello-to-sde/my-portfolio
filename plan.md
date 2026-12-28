@@ -30,6 +30,7 @@ Visitors can send a message through the contact form, every message is saved, an
 - The file path is a constant, `MESSAGES`, looked up on every request so tests can use a temporary file. Close each connection, or Windows keeps the file locked.
 - Change line breaks from `\r\n` to `\n` and trim the ends before checking lengths.
 - `do_POST` reads at most 20,001 bytes, and `handle()` refuses anything over 20,000.
+- If fewer bytes arrive than `do_POST` tried to read, it calls `handle()` with `cut_off=True` (normally `False`), and the form is refused.
 - Password: the browser's built-in login box (HTTP Basic, any username). The password comes from the environment variable `MESSAGES_PASSWORD`, read on every request. A broken login header gives 401, not a crash. `answer()` adds the `WWW-Authenticate` header to a 401.
 
 **Templates**
