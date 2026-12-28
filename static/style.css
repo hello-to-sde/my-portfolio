@@ -105,6 +105,7 @@ h2 { padding: .5rem 1.25rem; border-radius: .375rem; background: var(--bar); fon
 .card ul { margin-top: .75rem; color: #d1d5dc; }
 .card li { padding: .1rem 0 .1rem 1rem; position: relative; }
 .card li::before { content: "•"; position: absolute; left: 0; color: var(--green); }
+.typed p { white-space: pre-wrap; overflow-wrap: anywhere; }
 #education .card { background: radial-gradient(22rem 9rem at 65% 110%, #5b21b659, transparent), #101123; }
 
 .skills { background: linear-gradient(-45deg, #11152c, #17133a, #15162f, #11152c); }
