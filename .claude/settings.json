@@ -1,0 +1,6 @@
+{
+  "claudeMdExcludes": ["**/11yt/CLAUDE.md"],
+  "permissions": {
+    "deny": ["Bash(git merge *)", "Bash(git push --force *)", "Bash(gh pr merge *)", "Read(.env*)"]
+  }
+}
