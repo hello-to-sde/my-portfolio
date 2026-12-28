@@ -3,6 +3,7 @@
 import http.client
 import os
 import re
+import socket
 import sqlite3
 import tempfile
 import threading
@@ -355,3 +356,35 @@ class ThroughTheServer(ContactTest):
         status, _, body = self.ask("GET", "/messages", headers={"Authorization": login(PASSWORD)})
         self.assertEqual(status, 200)
         self.assertIn(GOOD["message"], words(body))
+
+    def assert_cut_off_form_is_refused(self, arrives, promised):
+        """Promise more bytes than are sent, then close only the sending side and read the answer."""
+        self.assertLess(len(arrives), promised)
+        head = (
+            "POST /contact HTTP/1.1\r\n"
+            "Host: 127.0.0.1\r\n"
+            "Content-Type: application/x-www-form-urlencoded\r\n"
+            f"Content-Length: {promised}\r\n\r\n"
+        )
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as connection:
+            connection.sendall(head.encode("ascii") + arrives)
+            connection.shutdown(socket.SHUT_WR)
+            with closing(http.client.HTTPResponse(connection, method="POST")) as answer:
+                answer.begin()
+                body = answer.read().decode("utf-8")
+        self.assertEqual(self.saved(), [], "a cut-off form was saved")
+        self.assertEqual(answer.status, 400)
+        self.assertIn("not sent", words(body).lower())
+
+    def test_rule_12_form_cut_off_in_the_message_is_refused(self):
+        # What arrives is a valid form by itself: only the length shows that the end is missing.
+        whole = form()
+        self.assert_cut_off_form_is_refused(whole.removesuffix(b"+talk%3F"), promised=len(whole))
+
+    def test_rule_12_form_with_only_the_last_byte_missing_is_refused(self):
+        whole = form(message="Hello, can we talk")
+        self.assert_cut_off_form_is_refused(whole[:-1], promised=len(whole))
+
+    def test_rule_12_cut_off_form_that_promised_more_than_the_limit_is_refused(self):
+        # do_POST never reads more than 20,001 bytes, but here far fewer arrive.
+        self.assert_cut_off_form_is_refused(form(), promised=30_000)

@@ -17,6 +17,7 @@ Visitors can send a message through the contact form, every message is saved, an
 9. With nothing saved, `/messages` says "No messages yet."
 10. Without the right password, `/messages` answers 401 and shows no messages.
 11. If no password has been set on the server, or it is empty, `/messages` stays locked for everyone (401).
+12. If a form is cut off halfway (fewer bytes arrive than its `Content-Length` says), nothing is saved and the page says it was not sent (400).
 
 ## Design
 
@@ -44,5 +45,6 @@ Visitors can send a message through the contact form, every message is saved, an
 
 1. **Who can open `/messages`?** Only me, with a password.
 2. **Same message twice: one copy or both?** Both, every message is kept. But refreshing the thank-you page must not send it again.
+3. **Added after the first review (rule 12):** if a message is cut off halfway, don't save it, and say it was not sent.
 
 If the site goes online, it also needs HTTPS to keep the password private.
