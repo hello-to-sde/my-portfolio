@@ -47,7 +47,7 @@ Your browser then asks for a username and a password. Any username works; only t
 python -m unittest -v
 ```
 
-There are 42 tests: 6 for the page and its files, and 36 for the contact form. You do not need to start the site first. Most tests call `handle()` in `app.py` directly, and a few start their own small server. They use a temporary file, never your real `messages.db`.
+There are 45 tests: 6 for the page and its files, and 39 for the contact form. You do not need to start the site first. Most tests call `handle()` in `app.py` directly, and a few start their own small server. They use a temporary file, never your real `messages.db`.
 
 ## Make it yours
 
